@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, openPhoto, test } from "./fixtures";
-import { readImage } from "./images";
+import { expectSameImage, readImage } from "./images";
 
 /** The stored draft's base exposure, read straight from IndexedDB. */
 function savedExposure(page: Page) {
@@ -31,6 +31,9 @@ test("edits survive a reload as a draft that recovers, keeps saving, and can be 
   const exposure = page.getByRole("textbox", { name: "Exposure", exact: true });
   await openPhoto(page);
   await page.evaluate(() => {
+    const { frame } = window.openlight.getState();
+    if (!frame) throw Error("Missing photo frame");
+    window.openlight.setFrame({ ...frame, perspective: [0, -50] });
     window.openlight.setVignette({ intensity: 80 });
     window.openlight.setAdjustments({ exposure: -1 });
   });
@@ -40,7 +43,10 @@ test("edits survive a reload as a draft that recovers, keeps saving, and can be 
   await page.reload();
   await recover.click();
   await expect(exposure).toHaveValue("-1.00");
-  expect(await readImage(page)).toEqual(edited);
+  expect(
+    await page.evaluate(() => window.openlight.getState().frame?.perspective),
+  ).toEqual([0, -50]);
+  expectSameImage(await readImage(page), edited);
   expect(
     (await page.evaluate(() => window.openlight.getState())).history.undoCount,
   ).toBe(0);

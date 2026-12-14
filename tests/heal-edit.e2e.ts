@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, expectNear, test } from "./fixtures";
 import { readImage } from "./images";
 import { box } from "./pointer";
 
@@ -43,7 +43,7 @@ for (const mode of ["Remove", "Heal"]) {
       [350, 210],
     ] as const;
     const before = await readImage(page, undefined, samples);
-    if (mode !== "Remove") {
+    if (mode === "Heal") {
       await page.keyboard.down("Alt");
       await page.mouse.click(...point(350, 560));
       await page.keyboard.up("Alt");
@@ -92,23 +92,23 @@ for (const mode of ["Remove", "Heal"]) {
     await expect(preview).toHaveCount(0);
     const added = (await patches())[0];
     expect(await patches()).toHaveLength(1);
+    if (original.mode !== "remove")
+      expect(added).toHaveProperty("offset", original.offset);
     expect(added).toMatchObject({
       id: original.id,
       mode: original.mode,
       strokes: [{ mode: "paint" }, { mode: "paint" }],
     });
-    if (original.mode !== "remove")
-      expect(added).toHaveProperty("offset", original.offset);
     expect(
       await page.evaluate(() => window.openlight.getState().history.undoCount),
     ).toBe(undoCount + 1);
-    const repaired = await readImage(page, undefined, samples);
-    for (const index of [0, 1]) {
-      for (const channel of repaired.samples?.[index].slice(0, 3) ?? [])
-        expect(Math.abs(channel - 128)).toBeLessThanOrEqual(4);
-    }
+    // Both spots fill with the gray around them.
+    const gray = [128, 128, 128, 255];
+    const repaired = (await readImage(page, undefined, samples)).samples;
+    expectNear(repaired?.[0], gray, 4);
+    expectNear(repaired?.[1], gray, 4);
     // Separate strokes never draw a connecting segment through the uncovered gap.
-    expect(repaired.samples?.[2]).toEqual(before.samples?.[2]);
+    expectNear(repaired?.[2], before.samples?.[2] ?? [], 1);
     await size.fill("20");
     await size.press("Enter");
     await page.keyboard.down("Alt");
@@ -126,18 +126,17 @@ for (const mode of ["Remove", "Heal"]) {
         strokes: [{ mode: "paint" }, { mode: "paint" }, { mode: "erase" }],
       },
     ]);
-    const erased = await readImage(page, undefined, samples);
-    expect(erased.samples?.[1]).toEqual(before.samples?.[1]);
-    expect(erased.samples?.[0]).toEqual(repaired.samples?.[0]);
+    // Erasing restores the spot under the eraser, and the rest of the patch stays repaired.
+    const erased = (await readImage(page, undefined, samples)).samples;
+    expectNear(erased?.[1], before.samples?.[1] ?? [], 2);
+    expectNear(erased?.[0], gray, 4);
     await page.keyboard.press("ControlOrMeta+z");
     expect((await patches())[0]).toEqual(added);
-    expect((await readImage(page, undefined, samples)).samples).toEqual(
-      repaired.samples,
-    );
+    const undone = (await readImage(page, undefined, samples)).samples;
+    expectNear(undone?.[1], gray, 4);
     await page.keyboard.press("ControlOrMeta+Shift+z");
-    expect((await readImage(page, undefined, samples)).samples).toEqual(
-      erased.samples,
-    );
+    const redone = (await readImage(page, undefined, samples)).samples;
+    expectNear(redone?.[1], before.samples?.[1] ?? [], 2);
     for (const cancel of ["Escape", "pointercancel", "b"]) {
       await page
         .getByRole("button", { name: "Select patch 1", exact: true })

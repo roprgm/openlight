@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { readImage } from "./images";
+import { expectSameImage, readImage } from "./images";
 
 /** Calls a tool as a browser agent does, with its input as JSON. */
 function callTool(page: Page, name: string, input: object = {}) {
@@ -73,5 +73,5 @@ test("a browser agent opens, edits, masks, crops, and resets a photo through Web
   expect(bottom[0]).toBeGreaterThan(gray.center[0]);
 
   await callTool(page, "reset");
-  expect(await readImage(page)).toEqual(gray);
+  expectSameImage(await readImage(page), gray);
 });
