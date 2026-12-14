@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { Locator } from "@playwright/test";
 import { interpolatePchip } from "@/lib/math";
 import { expect, expectNear, openPhoto, test } from "./fixtures";
-import { readImage, readPixel, readPreview } from "./images";
+import { expectSameImage, readImage, readPixel, readPreview } from "./images";
 import { box, choose, drag, zoom } from "./pointer";
 
 /** A histogram's bin heights, 0 to 100, from the polyline its SVG draws downward. */
@@ -185,7 +185,7 @@ test("edit a photo, inspect the preview and histograms, undo changes, and export
     await highlights.click();
     await center([255, 0, 0, 255]);
     expect((await readPreview(page)).blue).toBeGreaterThan(100);
-    expect(await readImage(page)).toEqual(edited);
+    expectSameImage(await readImage(page), edited);
     expect((await state()).history).toEqual(history);
     await shadows.click();
     await highlights.click();
@@ -245,7 +245,7 @@ test("edit a photo, inspect the preview and histograms, undo changes, and export
       4,
     );
     await page.keyboard.press("ControlOrMeta+z");
-    expect(await readImage(page)).toEqual(adjusted);
+    expectSameImage(await readImage(page), adjusted);
     // Raising the black point lifts the black corner.
     await drag(
       page,
@@ -306,7 +306,7 @@ test("edit a photo, inspect the preview and histograms, undo changes, and export
       return readFile(path);
     }
     await choose(page, format, "PNG");
-    expect(await readImage(page, await save("photo.png"))).toEqual(expected);
+    expectSameImage(await readImage(page, await save("photo.png")), expected);
     await choose(page, format, "JPEG");
     await type("Quality", "20");
     const small = await save("photo.jpg");

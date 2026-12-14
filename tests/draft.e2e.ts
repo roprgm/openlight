@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, expectNear, openPhoto, test } from "./fixtures";
-import { readImage } from "./images";
+import { expect, openPhoto, test } from "./fixtures";
+import { expectSameImage, readImage } from "./images";
 
 /** The stored draft's base exposure, read straight from IndexedDB. */
 function savedExposure(page: Page) {
@@ -46,10 +46,7 @@ test("edits survive a reload as a draft that recovers, keeps saving, and can be 
   expect(
     await page.evaluate(() => window.openlight.getState().frame?.perspective),
   ).toEqual([0, -50]);
-  const recovered = await readImage(page);
-  expect(recovered.size).toEqual(edited.size);
-  expectNear(recovered.center, edited.center, 1);
-  expectNear(recovered.corner, edited.corner, 1);
+  expectSameImage(await readImage(page), edited);
   expect(
     (await page.evaluate(() => window.openlight.getState())).history.undoCount,
   ).toBe(0);

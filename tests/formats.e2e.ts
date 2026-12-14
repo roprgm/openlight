@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, expectNear, openPhoto, test } from "./fixtures";
-import { readImage, readPreview } from "./images";
+import { expectSameImage, readImage, readPreview } from "./images";
 
 function opened(page: Page) {
   return page.evaluate(() => {
@@ -197,7 +197,7 @@ test("an SVG takes XMP settings, survives a failed open, and exports while anoth
       OffscreenCanvas.prototype.convertToBlob = convert;
     }
   });
-  expect(await readImage(page, new Uint8Array(exported))).toEqual(edited);
+  expectSameImage(await readImage(page, new Uint8Array(exported)), edited);
   expect(await state()).toMatchObject({
     size: [32, 32],
     adjustments: { exposure: 0 },

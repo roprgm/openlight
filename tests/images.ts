@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { expect, expectNear, expectPixels } from "./fixtures";
 
 /** Read actual exported or downloaded pixels, independently of the renderer; `points` adds samples at those pixels. */
 export async function readImage(
@@ -31,6 +32,15 @@ export async function readImage(
     },
     [bytes ? [...bytes] : null, points] as const,
   );
+}
+
+type ImageReadout = Awaited<ReturnType<typeof readImage>>;
+
+export function expectSameImage(actual: ImageReadout, expected: ImageReadout) {
+  expect(actual.size).toEqual(expected.size);
+  expectNear(actual.center, expected.center, 1);
+  expectNear(actual.corner, expected.corner, 1);
+  if (expected.samples) expectPixels(actual.samples, expected.samples, 1);
 }
 
 /** Sample the displayed canvas, including preview-only overlays; `offset` moves the sampled pixel from the center. */
