@@ -357,10 +357,13 @@ test("edit a photo, inspect the preview and histograms, undo changes, and export
       })
       .toBe(true);
     const neutral = await heights(plot);
-    await page.evaluate(
-      (mask) => window.openlight.setAdjustments({ exposure: 1 }, mask),
-      mask,
-    );
+    const expose = (exposure: number) =>
+      page.evaluate(
+        ({ mask, exposure }) =>
+          window.openlight.setAdjustments({ exposure }, mask),
+        { mask, exposure },
+      );
+    await expose(1);
     await expect
       .poll(async () => meanBin(await heights(plot)))
       .toBeGreaterThan(meanBin(neutral) + 2);
@@ -368,6 +371,14 @@ test("edit a photo, inspect the preview and histograms, undo changes, and export
     await page
       .getByRole("button", { name: "Show Curve input mask", exact: true })
       .click();
-    expect(difference(await heights(plot), brighter)).toBeLessThan(0.5);
+    // Change the hidden mask so a stale histogram cannot pass.
+    await expose(0);
+    await expect
+      .poll(async () => difference(await heights(plot), neutral))
+      .toBeLessThan(0.5);
+    await expose(1);
+    await expect
+      .poll(async () => difference(await heights(plot), brighter))
+      .toBeLessThan(0.5);
   });
 });

@@ -1,4 +1,4 @@
-import { expect, openPhoto, test } from "./fixtures";
+import { expect, expectNear, openPhoto, test } from "./fixtures";
 import { readImage } from "./images";
 import { box, drag } from "./pointer";
 
@@ -97,6 +97,7 @@ test("color mixer drags a vertical slider as one step, exports the selected colo
   // The blue patch turns gray.
   const { samples } = await readImage(page, undefined, [[350, 200]]);
   const [red, green, blue] = samples?.[0] ?? [];
+  expectNear([red, green, blue], [79, 79, 79]);
   expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThan(
     6,
   );

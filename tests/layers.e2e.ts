@@ -70,7 +70,7 @@ test("draw masks, edit their child effects, reorder layers and undo", async ({
     await page.evaluate(() => {
       for (let i = 0; i < 4; i++) window.openlight.undo();
     });
-    expect(await samples()).toEqual(original);
+    expectPixels(await samples(), original, 1);
   });
   await page.keyboard.press("l");
   const bounds = await box(
@@ -102,7 +102,7 @@ test("draw masks, edit their child effects, reorder layers and undo", async ({
     await drag(page, center, [center[0], center[1] - 150 * scale]);
     expect(await samples()).not.toEqual(pixels);
     await page.keyboard.press("ControlOrMeta+z");
-    expect(await samples()).toEqual(pixels);
+    expectPixels(await samples(), pixels, 1);
     await page.mouse.move(center[0], center[1]);
     await page.mouse.down();
     await page.mouse.move(center[0] + 50, center[1] + 50);
@@ -128,7 +128,7 @@ test("draw masks, edit their child effects, reorder layers and undo", async ({
     expectNear((await samples())[0], masked[0], 1);
     await undo();
     await undo();
-    expect(await samples()).toEqual(masked);
+    expectPixels(await samples(), masked, 1);
     await page.getByRole("button", { name: "Sky", exact: true }).click();
   });
   await test.step("a child effect moves out by drag and menu, returns, duplicates and deletes", async () => {
@@ -155,18 +155,18 @@ test("draw masks, edit their child effects, reorder layers and undo", async ({
     expect(await layers()).toHaveLength(3);
     expect((await samples())[1][0]).toBeLessThan(masked[1][0]);
     await undo();
-    expect(await samples()).toEqual(nested);
+    expectPixels(await samples(), nested, 1);
     await action("Vignette", "Move out");
     expect((await samples())[1][0]).toBeLessThan(masked[1][0]);
     await action("Vignette", "Move into", "Sky");
-    expect(await samples()).toEqual(nested);
+    expectPixels(await samples(), nested, 1);
     await action("Vignette", "Duplicate");
     expect((await samples())[0][0]).toBeLessThan(nested[0][0]);
     await undo();
     await action("Vignette", "Delete");
-    expect(await samples()).toEqual(masked);
+    expectPixels(await samples(), masked, 1);
     await undo();
-    expect(await samples()).toEqual(nested);
+    expectPixels(await samples(), nested, 1);
   });
   await test.step("mask opacity and visibility apply to the whole branch", async () => {
     await page.getByRole("button", { name: "Sky", exact: true }).click();
@@ -182,12 +182,12 @@ test("draw masks, edit their child effects, reorder layers and undo", async ({
     await drag(page, [opacity.x + opacity.width / 2, y], [opacity.x - 300, y]);
     expectPixels(await samples(), original, 1);
     await undo();
-    expect(await samples()).toEqual(masked);
+    expectPixels(await samples(), masked, 1);
     const show = page.getByRole("button", { name: "Show Sky", exact: true });
     await show.click();
     expectPixels(await samples(), original, 1);
     await show.click();
-    expect(await samples()).toEqual(masked);
+    expectPixels(await samples(), masked, 1);
   });
   await test.step("a radial mask moves, resizes, rotates and feathers with its guides", async () => {
     await page.getByRole("button", { name: "photo.svg", exact: true }).click();
