@@ -234,6 +234,7 @@ test("Remove synthesizes the whole patch again when a stroke adds to or erases p
   });
   expect(result.errors).toEqual([]);
   // The first stroke stops short of the bar's tip, which stays dark.
+  expect(result.reshapeError).toBeLessThan(0.01);
   expect(result.missedTip).toBeLessThan(0.05);
   // A stroke over the tip leaves nothing of the bar, nor does erasing part of the patch, which
   // restores what it erases.

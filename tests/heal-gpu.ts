@@ -71,8 +71,14 @@ export async function renderHealReference(
           },
         ],
       };
-      for (const density of [1, 0.25]) {
-        await renderer.update(scene, undefined, false, undefined, density);
+      for (const density of [0.25, 1]) {
+        await renderer.update(
+          scene,
+          undefined,
+          density < 1,
+          undefined,
+          density,
+        );
         const output = renderer.fullImage();
         const pixels = await output.readFloats();
         const scale = output.size[0] / image.size[0];

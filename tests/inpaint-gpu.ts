@@ -216,6 +216,7 @@ export async function renderInpaintReshape() {
     field: (id) => document.resources.field(id),
     saveField: (id, field) => document.resources.fillField(id, field),
   });
+  const fresh = createEditorRenderer(gpu, source);
   const stroke = (
     mode: "paint" | "erase",
     from: readonly [number, number],
@@ -259,10 +260,22 @@ export async function renderInpaintReshape() {
     const layer = addLayer(document, createLayer("heal"));
     const patch = addRemovePatch(document, layer, strokes[0]);
     const reshaped = [];
+    let reshapeError = 0;
     for (const next of [undefined, strokes[1], strokes[2]]) {
       if (next) addHealStroke(document, layer, patch, next);
-      await renderer.update(document.scene.getState());
-      reshaped.push(await renderer.fullImage().readFloats());
+      const scene = document.scene.getState();
+      await renderer.update(scene);
+      const pixels = await renderer.fullImage().readFloats();
+      reshaped.push(pixels);
+      if (!next) continue;
+      // Without a cached field the same strokes must produce the same repair.
+      await fresh.update(scene);
+      const reference = await fresh.fullImage().readFloats();
+      for (let i = 0; i < pixels.length; i++)
+        reshapeError = Math.max(
+          reshapeError,
+          Math.abs(pixels[i] - reference[i]),
+        );
     }
     /** The red of each pixel `within` selects. */
     function reds(
@@ -287,12 +300,14 @@ export async function renderInpaintReshape() {
     const [first, added, subtracted] = reshaped;
     return {
       errors,
+      reshapeError,
       missedTip: Math.min(...reds(first, tip)),
       barLeft: Math.min(...reds(added, bar)),
       barLeftErased: Math.min(...reds(subtracted, bar)),
       erasedRestored: change(reds(original, near), reds(subtracted, near)),
     };
   } finally {
+    fresh.dispose();
     renderer.dispose();
     document.dispose();
     gpu.dispose();

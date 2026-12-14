@@ -31,6 +31,9 @@ test("edits survive a reload as a draft that recovers, keeps saving, and can be 
   const exposure = page.getByRole("textbox", { name: "Exposure", exact: true });
   await openPhoto(page);
   await page.evaluate(() => {
+    const { frame } = window.openlight.getState();
+    if (!frame) throw Error("Missing photo frame");
+    window.openlight.setFrame({ ...frame, perspective: [0, -50] });
     window.openlight.setVignette({ intensity: 80 });
     window.openlight.setAdjustments({ exposure: -1 });
   });
@@ -40,6 +43,9 @@ test("edits survive a reload as a draft that recovers, keeps saving, and can be 
   await page.reload();
   await recover.click();
   await expect(exposure).toHaveValue("-1.00");
+  expect(
+    await page.evaluate(() => window.openlight.getState().frame?.perspective),
+  ).toEqual([0, -50]);
   const recovered = await readImage(page);
   expect(recovered.size).toEqual(edited.size);
   expectNear(recovered.center, edited.center, 1);

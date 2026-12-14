@@ -352,6 +352,15 @@ test("perspective makes converging lines parallel, stays with the photo through 
     expect((await readImage(page)).size).toEqual([1200, 800]);
   });
 
+  await test.step("the corrected photo reopens with parallel lines", async () => {
+    await page.evaluate(async () => {
+      const api = window.openlight;
+      await api.loadScene(await api.exportScene());
+    });
+    expect((await state()).frame).toEqual(upright);
+    expectParallel(await lines(page, [0.25, 0.75]));
+  });
+
   await test.step("a color range picks the dot's blue", async () => {
     const at = await dotOnPage(page);
     await page.getByRole("button", { name: "Add effect" }).click();

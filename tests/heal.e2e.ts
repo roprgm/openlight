@@ -34,7 +34,6 @@ test("Heal corrects donor color and Clone copies it, across an edge, with HDR, a
   for (const { mode, opacity, feather, density, means } of results) {
     await test.step(`${mode} at opacity ${opacity}, feather ${feather}, density ${density}`, () => {
       expectNear(means.outside, background(64, 64), 0.01);
-      if (feather > 0) return;
       expectNear(means.left, repaired(124, 96, mode, opacity), 0.02);
       expectNear(means.right, repaired(132, 96, mode, opacity), 0.02);
     });
@@ -304,7 +303,11 @@ test("Healing paints patches, edits them, and undoes", async ({ page }) => {
   if (!handleBounds) throw Error("Healing source handle is unavailable");
   const grabX = handleBounds.x + handleBounds.width / 2 + 11;
   const grabY = handleBounds.y + handleBounds.height / 2;
+  await page.mouse.move(bounds.x + 10, bounds.y + 10);
+  await expect(brushCursor).toBeVisible();
   await page.mouse.move(grabX, grabY);
+  await expect(handle).toHaveCSS("cursor", "grab");
+  await expect(brushCursor).toBeHidden();
   await page.mouse.down();
   await page.mouse.move(grabX + 30, grabY);
   // The repair follows the donor while it is dragged, not only once it drops.
@@ -664,11 +667,19 @@ test("retouch modes cycle, preserve each family's brush, and keep patches indepe
     .click();
   await expect(clone).toHaveAttribute("aria-pressed", "true");
   await expect(feather).toHaveValue("45");
+  const cursorFeather = canvas
+    .locator('[data-brush-cursor="true"] stop')
+    .nth(1);
+  await page.mouse.move(target[0] + 80, target[1]);
+  await expect(cursorFeather).toHaveAttribute("offset", "0.55");
   await feather.fill("80");
   await feather.press("Enter");
   expect((await patches())[0].feather).toBe(0.8);
+  await page.mouse.move(target[0] + 80, target[1]);
+  await expect(cursorFeather).toHaveAttribute("offset", `${1 - 0.8}`);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(feather).toHaveValue("45");
+  await expect(cursorFeather).toHaveAttribute("offset", "0.55");
   const next = point(950, 600);
   await page.mouse.click(next[0], next[1]);
   expect((await patches()).at(-1)?.feather).toBe(0.45);

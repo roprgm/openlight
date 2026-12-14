@@ -84,7 +84,7 @@ test("tone adjustments preserve ramps, colors and alpha, compose, and reset", as
     // A gradient stays smooth: it never steps back or jumps.
     for (let x = 1; x < 256; x++) {
       expect(output.ramp[x] - output.ramp[x - 1]).toBeGreaterThanOrEqual(-1);
-      expect(output.ramp[x] - output.ramp[x - 1]).toBeLessThanOrEqual(16);
+      expect(output.ramp[x] - output.ramp[x - 1]).toBeLessThanOrEqual(8);
     }
   }
   // Whites and blacks each brighten their half of the ramp and leave the other.
