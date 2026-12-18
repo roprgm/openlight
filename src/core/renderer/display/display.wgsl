@@ -9,7 +9,8 @@ export struct View {
   shadows: u32,
   highlights: u32,
 }
-export const background = vec3f(0.09);
+// Transparent pixels use the same neutral matte in the preview and export.
+const matte = vec3f(0.09);
 // #f25445 as displayed; the overlay mixes after encoding, on the final sRGB color.
 const overlayTint = vec3f(0.949, 0.329, 0.271);
 
@@ -28,7 +29,7 @@ export fn previewColor(sample: vec4f, view: View) -> vec3f {
       color = vec3f(1.0, 0.0, 0.0);
     }
   }
-  return mix(background, color, sample.a);
+  return mix(matte, color, sample.a);
 }
 /** Tints a displayed color by mask coverage: untouched at 0, half red at 1. */
 export fn maskTint(color: vec3f, coverage: f32) -> vec3f {

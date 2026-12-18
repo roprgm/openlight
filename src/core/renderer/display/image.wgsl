@@ -1,7 +1,9 @@
-import { View, imagePoint, previewColor, background, maskTint } from "./display.wgsl";
+import { View, imagePoint, previewColor, maskTint } from "./display.wgsl";
 import { Transform, sourcePoint } from "../transform/transform.wgsl";
 import { gradientCoverage, modifierCoverage } from "../blend/coverage.wgsl";
 import { toWorking } from "../../image/color.wgsl";
+
+const background = vec3f(21, 22, 24) / 255.0;
 
 struct MaskOverlay {
   kind: u32,

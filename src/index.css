@@ -1,6 +1,5 @@
 @import "tailwindcss";
-/* The library's tokens, primitives, and utilities, drawn by its default theme. */
-@import "@roprgm/ui/themes/default.css";
+@import "@roprgm/ui/themes/studio.css";
 
 @theme {
   --font-sans: "Geist Variable", system-ui, sans-serif;
@@ -17,6 +16,12 @@
   font-weight: 100 900;
   src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
     format("woff2-variations");
+}
+
+@layer components {
+  [data-slot="scrub-input"] {
+    font-family: inherit;
+  }
 }
 
 @layer base {

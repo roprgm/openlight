@@ -100,7 +100,7 @@ test("TIFF files keep their color, orientation, headroom, and alpha", async ({
   await openFile(page, "/tests/fixtures/alpha16.tif");
   const alpha = await readImage(page);
   expect(alpha.size).toEqual([7, 5]);
-  // Export composites 50% alpha over the editor's 0.09 display background.
+  // Export composites 50% alpha over the neutral matte.
   expectNear(alpha.center, [43, 75, 107, 255]);
 });
 
