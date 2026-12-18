@@ -2,6 +2,7 @@
 @import "@roprgm/ui/themes/studio.css";
 
 @theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
   /* Around and between the editor's panels, darker than the lines in a list. */
   --color-edge: oklch(0% 0 0);
 }
@@ -17,13 +18,10 @@
     format("woff2-variations");
 }
 
-@font-face {
-  font-family: "Geist Mono Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
-    format("woff2-variations");
+@layer components {
+  [data-slot="scrub-input"] {
+    font-family: inherit;
+  }
 }
 
 @layer base {
